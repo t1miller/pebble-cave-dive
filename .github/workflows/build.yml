@@ -21,13 +21,15 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
 
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: false
 
       - name: Install Pebble tool and SDK
         run: |
@@ -53,7 +55,7 @@ jobs:
       - name: Package
         run: cp build/pebble-cave-dive.pbw "cave-dive-${{ steps.version.outputs.version }}.pbw"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: cave-dive-${{ steps.version.outputs.version }}
           path: cave-dive-*.pbw
