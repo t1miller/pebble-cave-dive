@@ -1,0 +1,43 @@
+{
+  "name": "pebble-cave-dive",
+  "author": "MakeAwesomeHappen",
+  "version": "1.0.0",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Cave Dive",
+    "uuid": "0922ed49-387e-4603-8495-e0cbcfc88630",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "aplite",
+      "basalt",
+      "chalk",
+      "diorite",
+      "emery",
+      "flint",
+      "gabbro"
+    ],
+    "watchapp": {
+      "watchface": true
+    },
+    "messageKeys": [
+      "TEMP",
+      "WEATHER_CODE",
+      "SUNRISE",
+      "SUNSET",
+      "LATITUDE",
+      "REQUEST_WEATHER",
+      "FREEZING"
+    ],
+    "resources": {
+      "media": []
+    },
+    "capabilities": [
+      "location"
+    ]
+  }
+}

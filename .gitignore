@@ -1,0 +1,14 @@
+# Build output
+build/
+.lock-waf*
+*.pbw
+
+# Generated for editors (contains absolute local paths)
+compile_commands.json
+
+node_modules/
+.DS_Store
+screenshot*.png
+
+# Editor index
+.cache/
