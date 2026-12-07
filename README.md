@@ -47,6 +47,23 @@ pebble install --phone <ip>        # or --cloudpebble after `pebble login`
 
 Developer notes (debug overrides, file layout, emulator tips) are in `AGENTS.md`.
 
+## Releases
+
+Download the latest `.pbw` from the [Releases](../../releases) page and open it
+with the Pebble app on your phone.
+
+To cut a release:
+
+```sh
+scripts/release.sh 1.1.0
+```
+
+This bumps `version` in `package.json`, commits, tags `v1.1.0` and pushes. GitHub
+Actions (`.github/workflows/build.yml`) then builds with Pebble SDK 4.44 and
+publishes a GitHub Release with `cave-dive-1.1.0.pbw` attached and notes
+generated from the commits. Every push to `main` and every pull request also
+builds; the `.pbw` is downloadable from the run's artifacts.
+
 ## Layout
 
 ```

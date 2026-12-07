@@ -86,6 +86,12 @@ src/pkjs/index.js - phone side: geolocation -> Open-Meteo -> AppMessage (TEMP, W
 Aplite has 24 KB for code + data + heap: `EXTRAS` in scene.c drops trees, fog and holiday dressing there.
 Check with `arm-none-eabi-size build/aplite/pebble-app.elf` (keep the total under ~22 KB).
 
+## Releases
+
+`scripts/release.sh X.Y.Z` bumps `package.json`, commits, tags `vX.Y.Z` and pushes; `.github/workflows/build.yml`
+builds on Ubuntu with SDK 4.44 and publishes a GitHub Release with `cave-dive-X.Y.Z.pbw`. The tag must match
+`package.json` `version` (MAJOR and MINOR 0-255). Pushes to main and PRs build only (the .pbw is a run artifact).
+
 ## Configuration
 
 This is a watchface (`"watchface": true` in package.json), so there are no button handlers.

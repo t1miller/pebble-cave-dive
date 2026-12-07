@@ -1,0 +1,69 @@
+name: Build & Release
+
+# Every push and pull request builds the .pbw (downloadable from the run's artifacts).
+# Pushing a tag like v1.2.0 also publishes a GitHub Release with the .pbw attached.
+# Cut a release with: scripts/release.sh 1.2.0
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PEBBLE_SDK_VERSION: "4.44"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install Pebble tool and SDK
+        run: |
+          uv tool install --python 3.12 pebble-tool
+          pebble sdk install "$PEBBLE_SDK_VERSION"
+          pebble --version
+
+      - name: Read version
+        id: version
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Check tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          if [ "v${{ steps.version.outputs.version }}" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version ${{ steps.version.outputs.version }}"
+            exit 1
+          fi
+
+      - name: Build
+        run: pebble build
+
+      - name: Package
+        run: cp build/pebble-cave-dive.pbw "cave-dive-${{ steps.version.outputs.version }}.pbw"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cave-dive-${{ steps.version.outputs.version }}
+          path: cave-dive-*.pbw
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" cave-dive-*.pbw \
+            --title "Cave Dive $GITHUB_REF_NAME" \
+            --generate-notes \
+            --verify-tag
