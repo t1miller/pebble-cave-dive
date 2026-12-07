@@ -160,7 +160,8 @@ static bool prv_at_stop(int t, int *depth, int *remain) {
 // ---------------------------------------------------------------- gas
 
 static int prv_back_pressure(const Cave *c, int t) {
-  const int at_pick = c->stage ? 147 - 67 * (s_pick_t - T_TURN) / (T_EXIT - T_TURN) : 80;
+  // The exit uses a bit less than a third, so the team surfaces just above reserve.
+  const int at_pick = c->stage ? 147 - 52 * (s_pick_t - T_TURN) / (T_EXIT - T_TURN) : 95;
   if (t < T_PEN) return prv_lerp(220, 214, t, T_PEN);
   if (t < T_TURN) {
     const int start = c->stage ? T_DROP : T_PEN;  // breathe the stage first
@@ -170,7 +171,7 @@ static int prv_back_pressure(const Cave *c, int t) {
     const int end = c->stage ? s_pick_t : T_EXIT;
     return prv_lerp(147, at_pick, t - T_TURN, end - T_TURN);
   }
-  return c->deco_gas ? at_pick : prv_lerp(at_pick, at_pick - 20, t - T_EXIT, T_SURF - T_EXIT);
+  return c->deco_gas ? at_pick : prv_lerp(at_pick, at_pick - 12, t - T_EXIT, T_SURF - T_EXIT);
 }
 
 static void prv_gas(DiveSnap *s, const Cave *c, int t) {

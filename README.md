@@ -21,6 +21,22 @@ holidays show at the cave entrance. Flick your wrist to watch the dive live for 
 
 Runs on all Pebble models: color and black & white, rectangular and round.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/10-pebble-time-2.png" width="240" alt="On a Pebble Time 2: the team exiting a cenote past the halocline"><br>
+  <sub>On a real Pebble Time 2: :39 into the dive, exiting along the mainline past the halocline.</sub>
+</p>
+
+| | | |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/01-cenote-bubble-check.png" width="200" alt="Cenote basin before the dive"> | <img src="docs/screenshots/02-spring-penetration.png" width="200" alt="Florida spring penetration"> | <img src="docs/screenshots/03-cenote-halocline.png" width="200" alt="Cenote halocline"> |
+| **:01** Bubble check in a cenote basin | **:09** Florida spring, 35 m on trimix, flow streaks | **:12** Cenote: fresh water over salt at the halocline |
+| <img src="docs/screenshots/04-grand-turn.png" width="200" alt="Turn on thirds"> | <img src="docs/screenshots/05-air-share.png" width="200" alt="Out of gas air share"> | <img src="docs/screenshots/06-silt-out.png" width="200" alt="Silt out at night"> |
+| **:25** Turn on thirds in a giant room (dawn, rain) | **Incident:** out of gas, sharing the long hose | **Incident:** silt-out in a sidemount sump at night |
+| <img src="docs/screenshots/07-bluehole-deco.png" width="200" alt="Blue hole deco"> | <img src="docs/screenshots/08-round-bluehole-night.png" width="200" alt="Round watch, blue hole"> | <img src="docs/screenshots/09-bw-lost-line.png" width="200" alt="Black and white, lost line"> |
+| **:52** Deco in a blue hole shaft, switching to O2 at 6 m | Round (Pebble Time Round): blue hole at 45 m, night | Black & white (Pebble 2): lost line, safety-spool search |
+
 ## Building & running
 
 ```sh

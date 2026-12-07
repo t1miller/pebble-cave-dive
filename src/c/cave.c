@@ -214,7 +214,7 @@ void cave_generate(Cave *c, uint32_t seed, int force_type, int force_incident) {
   const int roll = prv_rand(3), which = prv_rand(2);
   c->incident = force_incident >= 0 ? (Incident)force_incident
               : roll == 0 ? (Incident)INCIDENTS[c->type][which] : INC_NONE;
-  const int jitter = prv_rand(600);
+  const int jitter = force_incident >= 0 ? 0 : prv_rand(600);  // forced (testing): fixed start
   switch (c->incident) {
     case INC_SILT_OUT: c->inc_start = 3000 + jitter; c->inc_len = 300; break;
     case INC_LIGHT_FAIL: c->inc_start = 2000 + jitter / 2; c->inc_len = 2500 - c->inc_start; break;
