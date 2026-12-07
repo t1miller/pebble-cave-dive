@@ -17,7 +17,7 @@ entanglement.
 The bottom strip is a dive computer: depth, gas, cylinder pressure with
 rule-of-thirds marks, and primary light battery (= the watch battery). Live
 weather (Open-Meteo, no API key), time of day, moon phase, seasons and a few
-holidays show at the cave entrance. Flick your wrist to make the divers kick.
+holidays show at the cave entrance. Flick your wrist to watch the dive live for 30 seconds.
 
 Runs on all Pebble models: color and black & white, rectangular and round.
 

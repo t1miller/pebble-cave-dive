@@ -267,6 +267,17 @@ static int prv_dive_time(const SceneState *st) {
   m = DEBUG_MINUTE;
 #endif
   const int base = m * 100;
+  // Live mode: the dive runs on the real seconds, so the team swims smoothly.
+  if (st->anim_kind == ANIM_LIVE && st->anim_frame >= 0) {
+    time_t now;
+    uint16_t ms;
+    time_ms(&now, &ms);
+    const struct tm *lt = localtime(&now);
+#ifndef DEBUG_MINUTE
+    m = lt->tm_min;
+#endif
+    return m * 100 + (lt->tm_sec * 1000 + ms) / 600;
+  }
   // The minute animation glides the team from last minute's position to now.
   if (st->anim_kind == ANIM_BUBBLES && st->anim_frame >= 0 && st->anim_frames > 0 && m > 0) {
     return base - 100 + 100 * (st->anim_frame + 1) / st->anim_frames;

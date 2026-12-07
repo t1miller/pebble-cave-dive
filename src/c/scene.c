@@ -50,13 +50,17 @@ static uint32_t prv_hash(int a, int b) {
 }
 
 static bool prv_flicking(const SceneState *st) {
-  return st->anim_kind == ANIM_FLICK && st->anim_frame >= 0 && st->anim_frames > 0;
+  return st->anim_kind == ANIM_LIVE && st->anim_frame >= 0 && st->anim_frame < FLICK_FRAMES;
+}
+
+static bool prv_live(const SceneState *st) {
+  return st->anim_kind == ANIM_LIVE && st->anim_frame >= 0;
 }
 
 // A sine wave over the flick animation: `half_turns` humps, peak `amp` px.
 static int prv_flick_wave(const SceneState *st, int half_turns, int amp) {
   if (!prv_flicking(st)) return 0;
-  const int32_t ang = TRIG_MAX_ANGLE / 2 * half_turns * st->anim_frame / st->anim_frames;
+  const int32_t ang = TRIG_MAX_ANGLE / 2 * half_turns * st->anim_frame / FLICK_FRAMES;
   return sin_lookup(ang) * amp / TRIG_MAX_RATIO;
 }
 
@@ -379,13 +383,14 @@ static void prv_draw_basin(GContext *ctx, const Palette *p, const SceneState *st
 
   // Fish in the daylit basin
   if (st->phase != PHASE_NIGHT && !st->freezing) {
-    const bool flick = prv_flicking(st);
     graphics_context_set_fill_color(ctx, p->fish);
     for (int i = 0; i < (st->season == SEASON_SUMMER ? 3 : 2); i++) {
       bool right = prv_rand(2);
       int x = l + S(6) + prv_rand(MAX(1, w - S(12)));
       const int y = surf_y + S(6) + prv_rand(MAX(1, prv_sy(c->floor[0] * 5) - surf_y - S(10)));
-      if (flick) x += (right ? 1 : -1) * st->anim_frame * S(3);
+      if (prv_live(st)) {  // scattered by the flick, then they keep swimming off
+        x += (right ? 1 : -1) * (MIN(st->anim_frame, FLICK_FRAMES) * S(3) + MAX(0, st->anim_frame - FLICK_FRAMES) * S(1) / 2);
+      }
       graphics_fill_rect(ctx, GRect(x - S(2), y - S(1), S(4), S(2)), S(1), GCornersAll);
       const int t = right ? x - S(2) : x + S(2), d = right ? -S(2) : S(2);
       GPoint tail[3] = {GPoint(t, y), GPoint(t + d, y - S(1) - 1), GPoint(t + d, y + S(1) + 1)};
@@ -551,7 +556,7 @@ static void prv_draw_particles(GContext *ctx, const Palette *p, const SceneState
     if (ce == CEIL_SKY) ce = 0;
     if (x < 0 || dep <= ce || dep >= cave_floor(c, x)) continue;
     if (c->flow) {  // springs push water out of the cave: streaks drift to the exit
-      px -= frame * S(2);
+      px = ((px - frame * S(2)) % s_W + s_W) % s_W;
       graphics_draw_line(ctx, GPoint(px, py), GPoint(px + S(3), py));
     } else {
       graphics_draw_pixel(ctx, GPoint(px, py));
@@ -656,8 +661,13 @@ static void prv_draw_diver(GContext *ctx, const Palette *p, const Cave *c, const
 
 static void prv_draw_team(GContext *ctx, const Palette *p, const SceneState *st, const Cave *c, const DiveSnap *d) {
   const bool flick = prv_flicking(st);
-  const int kick = flick && st->anim_frame < st->anim_frames * 3 / 4
-                     ? (((st->anim_frame / 2) % 2) ? S(2) : -S(2)) : 0;
+  const bool swimming = d->phase == DP_PENETRATE || d->phase == DP_EXIT || d->phase == DP_DESCENT;
+  int kick = 0;
+  if (flick) {
+    kick = ((st->anim_frame / 2) % 2) ? S(2) : -S(2);
+  } else if (prv_live(st) && swimming) {
+    kick = ((st->anim_frame / 3) % 2) ? S(1) : -S(1);  // steady frog kick
+  }
   const int surge = prv_flick_wave(st, 1, S(6));
   const int sweep = prv_flick_wave(st, 4, S(8));
   const bool lights = d->phase != DP_PREDIVE && d->phase != DP_SURFACE;
@@ -695,8 +705,12 @@ static void prv_draw_team(GContext *ctx, const Palette *p, const SceneState *st,
 
   // Bubbles rise until the cave ceiling (or the surface) stops them.
   const bool anim = st->anim_frame >= 0;
-  const int lift = anim ? st->anim_frame * (flick ? S(4) : S(2)) : 0;
-  const int count = flick ? 6 : (anim ? 4 : 2);
+  int lift = anim ? st->anim_frame * (flick ? S(4) : S(2)) : 0;
+  int count = flick ? 6 : (anim ? 4 : 2);
+  if (prv_live(st) && !flick) {  // a steady stream: each breath's bubbles rise and repeat
+    lift = (st->anim_frame * S(2)) % S(10);
+    count = 5;
+  }
   graphics_context_set_stroke_color(ctx, p->bubble);
   for (int i = 0; i < d->team; i++) {
     const DiverPos *dv = &d->divers[i];
@@ -714,7 +728,7 @@ static void prv_draw_team(GContext *ctx, const Palette *p, const SceneState *st,
 
   // Flick: fin kicks stir up a puff of silt behind each diver.
   if (flick) {
-    const int f = st->anim_frame, n = st->anim_frames;
+    const int f = st->anim_frame, n = FLICK_FRAMES;
     const int r = S(2) + f * S(8) / n;
     graphics_context_set_fill_color(ctx, p->silt);
     prv_seed(st->minute_of_day + 99);

@@ -70,7 +70,7 @@ The `--vnc` flag enables a VNC-based display backend that doesn't require X11.
 ## Project Structure
 
 ```
-src/c/main.c      - window, minute tick, battery, AppMessage (weather), animations: 1.5 s minute glide + 2.5 s wrist flick (accel tap)
+src/c/main.c      - window, minute tick, battery, AppMessage (weather), animations: 1.5 s minute glide; wrist flick (accel tap) = 30 s live mode in real time
 src/c/cave.*      - procedural cave per hour (seeded by date+hour): 5 types (cenote, spring, blue hole, sidemount sump, grand rooms),
                     passage profile, decorations, silt, halocline / H2S, jump gap, gas plan, incident
 src/c/dive.*      - one dive per hour on the clock: :00 S-drill, :02 tie-in, :04 penetrate (stage drop, jump), :25 turn on thirds,

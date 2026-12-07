@@ -16,7 +16,10 @@ typedef enum {
 
 typedef enum { PHASE_NIGHT, PHASE_DAWN, PHASE_DAY, PHASE_DUSK } DayPhase;
 typedef enum { SEASON_SPRING, SEASON_SUMMER, SEASON_FALL, SEASON_WINTER } Season;
-typedef enum { ANIM_NONE, ANIM_BUBBLES, ANIM_FLICK } AnimKind;
+// ANIM_BUBBLES: the 1.5 s glide each minute. ANIM_LIVE: after a wrist flick, the dive
+// plays continuously in real time for LIVE_FRAMES (the first FLICK_FRAMES are a kick burst).
+typedef enum { ANIM_NONE, ANIM_BUBBLES, ANIM_LIVE } AnimKind;
+#define FLICK_FRAMES 20
 typedef enum { HOLIDAY_NONE, HOLIDAY_HALLOWEEN, HOLIDAY_XMAS, HOLIDAY_NEWYEAR } Holiday;
 
 typedef struct {

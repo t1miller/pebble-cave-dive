@@ -5,9 +5,10 @@
 #include "scene.h"
 #include "state.h"
 
-#define BUBBLE_FRAMES 15  // 1.5 s bubble burst every minute
-#define FLICK_FRAMES 25   // 2.5 s wrist-flick show
-#define ANIM_FRAME_MS 100
+#define BUBBLE_FRAMES 15   // 1.5 s glide + bubble burst every minute (100 ms frames)
+#define LIVE_FRAMES 240    // 30 s of live swimming after a flick (125 ms frames)
+#define BUBBLE_FRAME_MS 100
+#define LIVE_FRAME_MS 125
 #define ANIM_MIN_BATTERY 20
 
 static Window *s_window;
@@ -30,7 +31,8 @@ static void prv_anim_step(void *context) {
     g_state.anim_kind = ANIM_NONE;
     s_anim_timer = NULL;
   } else {
-    s_anim_timer = app_timer_register(ANIM_FRAME_MS, prv_anim_step, NULL);
+    s_anim_timer = app_timer_register(g_state.anim_kind == ANIM_LIVE ? LIVE_FRAME_MS : BUBBLE_FRAME_MS,
+                                      prv_anim_step, NULL);
   }
   scene_mark_dirty();
   hud_mark_dirty();  // depth and gas change as the team glides
@@ -38,20 +40,21 @@ static void prv_anim_step(void *context) {
 
 static void prv_start_anim(AnimKind kind, int frames) {
   if (s_anim_timer) {
-    // A flick takes over from the minute bubbles; nothing interrupts a flick.
-    if (kind != ANIM_FLICK || g_state.anim_kind == ANIM_FLICK) return;
+    // A flick takes over from the minute glide; nothing interrupts live mode.
+    if (kind != ANIM_LIVE || g_state.anim_kind == ANIM_LIVE) return;
     app_timer_cancel(s_anim_timer);
   }
   g_state.anim_kind = kind;
   g_state.anim_frames = frames;
   g_state.anim_frame = 0;
-  s_anim_timer = app_timer_register(ANIM_FRAME_MS, prv_anim_step, NULL);
+  s_anim_timer = app_timer_register(kind == ANIM_LIVE ? LIVE_FRAME_MS : BUBBLE_FRAME_MS, prv_anim_step, NULL);
   scene_mark_dirty();
 }
 
-// Wrist flick / tap: the accelerometer's low-power tap detection, no polling.
+// Wrist flick / tap (the accelerometer's low-power tap detection, no polling):
+// watch the dive live for 30 s.
 static void prv_tap_handler(AccelAxisType axis, int32_t direction) {
-  prv_start_anim(ANIM_FLICK, FLICK_FRAMES);
+  prv_start_anim(ANIM_LIVE, LIVE_FRAMES);
 }
 
 // ---------------------------------------------------------------- weather
